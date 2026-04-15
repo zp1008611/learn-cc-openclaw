@@ -27,7 +27,8 @@ xiaohongshu_agent_demo/
 ├── .env                       # 敏感环境变量（Resend/OpenRouter API Key）
 ├── config.json                # 结构化配置（主题、cron、邮箱等）
 ├── core/
-│   └── agent.py               # 通用 agent_loop（流式/阻塞两种模式）
+│   ├── agent.py               # 通用 agent_loop（流式/阻塞两种模式）
+│   └── context_compact.py     # 上下文压缩：大输出持久化、micro/macro compact
 ├── routers/
 │   ├── chat.py                # SSE 流式对话接口
 │   ├── config.py              # 配置 CRUD 接口
@@ -62,7 +63,17 @@ xiaohongshu_agent_demo/
 
 两种模式共用同一套 `messages` 维护、`tools` 注册和 `skill` 加载逻辑。
 
-### 4.2 工具池（services/tools.py）
+### 4.2 上下文压缩（core/context_compact.py）
+
+参考教程 stage_06，在 `agent_loop` 每次迭代前对 `messages` 做压缩，防止上下文过长导致 token 超限或成本激增。压缩分三层：
+
+1. **大输出持久化**：单条 tool result 超过阈值（如 30KB）时，写入 `.task_outputs/tool-results/{tool_use_id}.txt`，在原消息中替换为 `<persisted-output>` 标记，保留前 2000 字符 preview。
+2. **Micro-compact**：保留最近 3 条完整 tool result，更早的旧 tool result 替换为一句话占位符（`[Earlier tool result compacted...]`）。
+3. **Macro-compact**：当整体 `messages` 字符数超过阈值（如 50KB）时，将历史对话（除最近 1-2 轮外）发送给 LLM 做摘要，生成包含「当前目标、关键决策、已操作文件、剩余工作」的紧凑总结，然后以该摘要替换掉被压缩的历史消息。
+
+压缩逻辑在每次调用 LLM 前自动执行，对前端和定时任务均透明。
+
+### 4.3 工具池（services/tools.py）
 
 Agent 可调用的工具：
 
