@@ -14,6 +14,7 @@ from services.db import engine, SessionLocal
 from models.config import UserConfig
 from models.session import UserSession
 from models.history import GenerationHistory
+from models.conversation import Conversation
 
 logger = logging.getLogger(__name__)
 
@@ -82,11 +83,15 @@ def generate_for_user(user_id: str) -> None:
             f"最近 30 条历史记录（用于去重参考）：{history_text}"
         )
 
-        messages = [{"role": "user", "content": prompt}]
         extra_system = f"邮件发送地址: {os.environ.get('FROM_EMAIL', '')}"
 
+        conversation = db.query(Conversation).filter(Conversation.user_id == user_id).first()
+        if not conversation:
+            logger.warning(f"No conversation found for user {user_id}, skip generation")
+            return
+
         try:
-            agent_loop_blocking(messages, _project_root, extra_system=extra_system)
+            agent_loop_blocking(user_id, conversation.id, prompt, _project_root, extra_system=extra_system)
             # agent_loop_blocking 中的工具会调用 append_memory_history
             # 如果 Agent 没有显式写入 history，这里兜底记录
             append_history(
