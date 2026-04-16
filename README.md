@@ -5,31 +5,36 @@
 ## 项目结构
 
 ```
-.\n├── main.py              # FastAPI 入口（含 lifespan、静态文件、路由注册）
-├── config.json          # 运行时配置（主题、Cron、邮箱等）
+.
+├── main.py              # FastAPI 入口（含 lifespan、静态文件、路由注册）
 ├── routers/             # API 路由
+│   ├── auth.py          # 注册、登录、登出
 │   ├── chat.py          # SSE 流式对话
 │   ├── config.py        # 配置读写
 │   └── logs.py          # 日志查询
 ├── services/            # 业务服务
+│   ├── auth.py          # 认证与会话管理
+│   ├── db.py            # 数据库连接与会话
+│   ├── history.py       # 生成历史记录服务
 │   ├── llm.py           # LLM 客户端封装
 │   ├── tools.py         # Agent Tool 池
 │   ├── image_gen.py     # 小红书图片渲染
 │   ├── email_sender.py  # 邮件发送
-│   ├── memory_store.py  # 本地记忆读写
 │   └── scheduler.py     # APScheduler 定时任务
 ├── core/                # 核心模块
 │   ├── agent.py         # Agent Loop（阻塞/流式双模式）
 │   └── context_compact.py # 上下文压缩
 ├── static/              # 前端页面
-│   ├── index.html
+│   ├── login.html
 │   ├── chat.html
 │   ├── config.html
-│   └── logs.html
+│   ├── logs.html
+│   └── app.js
 ├── skills/              # Skill 定义
 │   └── xiaohongshu_writer/SKILL.md
 ├── tests/               # 单元测试
-└── requirements.txt     # Python 依赖
+├── requirements.txt     # Python 依赖
+└── pytest.ini          # pytest 配置
 ```
 
 ## 运行方式
