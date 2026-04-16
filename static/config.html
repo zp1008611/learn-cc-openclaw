@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Config - 小红书创作 Agent</title>
+    <style>
+        body { font-family: sans-serif; max-width: 600px; margin: 2rem auto; padding: 0 1rem; }
+        label { display: block; margin-top: 1rem; }
+        input, select { width: 100%; padding: 0.5rem; box-sizing: border-box; }
+        button { margin-top: 1.5rem; padding: 0.6rem 1.2rem; }
+        #status { margin-top: 1rem; color: green; }
+    </style>
+</head>
+<body>
+    <h1>配置管理</h1>
+    <form id="configForm">
+        <label>主题 (topic)</label>
+        <input id="topic" type="text" />
+
+        <label>Cron 表达式</label>
+        <input id="cron_expression" type="text" />
+
+        <label>目标邮箱</label>
+        <input id="target_email" type="email" />
+
+        <label>发送邮箱</label>
+        <input id="from_email" type="email" />
+
+        <label>模式</label>
+        <input id="mode" type="text" />
+
+        <label>启用</label>
+        <select id="enabled">
+            <option value="true">是</option>
+            <option value="false">否</option>
+        </select>
+
+        <label>最大历史记录数</label>
+        <input id="max_history_records" type="number" />
+
+        <label>默认主题</label>
+        <input id="default_theme" type="text" />
+
+        <button type="submit">保存</button>
+        <div id="status"></div>
+    </form>
+    <p><a href="/">返回首页</a></p>
+
+    <script>
+        async function load() {
+            const res = await fetch('/config');
+            const data = await res.json();
+            document.getElementById('topic').value = data.topic || '';
+            document.getElementById('cron_expression').value = data.cron_expression || '';
+            document.getElementById('target_email').value = data.target_email || '';
+            document.getElementById('from_email').value = data.from_email || '';
+            document.getElementById('mode').value = data.mode || '';
+            document.getElementById('enabled').value = String(data.enabled);
+            document.getElementById('max_history_records').value = data.max_history_records || '';
+            document.getElementById('default_theme').value = data.default_theme || '';
+        }
+
+        document.getElementById('configForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const payload = {
+                topic: document.getElementById('topic').value,
+                cron_expression: document.getElementById('cron_expression').value,
+                target_email: document.getElementById('target_email').value,
+                from_email: document.getElementById('from_email').value,
+                mode: document.getElementById('mode').value,
+                enabled: document.getElementById('enabled').value === 'true',
+                max_history_records: parseInt(document.getElementById('max_history_records').value, 10) || 0,
+                default_theme: document.getElementById('default_theme').value,
+            };
+            const res = await fetch('/config', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+                document.getElementById('status').textContent = '保存成功';
+            } else {
+                document.getElementById('status').textContent = '保存失败';
+                document.getElementById('status').style.color = 'red';
+            }
+        });
+
+        load();
+    </script>
+</body>
+</html>
