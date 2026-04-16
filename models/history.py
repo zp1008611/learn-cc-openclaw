@@ -23,6 +23,7 @@ class ChatMessage(Base):
 
     __table_args__ = (
         Index("ix_chat_messages_user_conv_created", "user_id", "conversation_id", "created_at"),
+        Index("ix_chat_messages_conversation_id", "conversation_id"),
     )
 
 
