@@ -1,1 +1,9 @@
 .worktrees/
+.venv/
+__pycache__/
+*.pyc
+.env
+config.json
+generated/
+logs/
+memory/
