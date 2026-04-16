@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>聊天 - 小红书 Agent</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; margin: 0; height: 100vh; display: flex; flex-direction: column; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem; border-bottom: 1px solid #eee; background: #fff; }
+    #messages { flex: 1; overflow-y: auto; padding: 1rem; background: #f9f9f9; }
+    .msg { margin-bottom: 0.75rem; max-width: 80%; padding: 0.6rem 0.9rem; border-radius: 12px; line-height: 1.4; }
+    .msg.user { background: #dcf8c6; margin-left: auto; }
+    .msg.assistant { background: #fff; border: 1px solid #eee; }
+    .msg.tool { background: #e3f2fd; font-size: 0.875rem; color: #555; }
+    #input-area { display: flex; gap: 0.5rem; padding: 0.75rem 1rem; border-top: 1px solid #eee; background: #fff; }
+    textarea { flex: 1; resize: none; height: 3rem; border: 1px solid #ddd; border-radius: 8px; padding: 0.5rem; }
+    button { padding: 0 1rem; border: none; border-radius: 8px; background: #ff2442; color: #fff; cursor: pointer; }
+    #config-panel { display: none; position: fixed; right: 0; top: 0; width: 320px; height: 100vh; background: #fff; box-shadow: -2px 0 8px rgba(0,0,0,0.1); padding: 1rem; overflow-y: auto; }
+    #config-panel h2 { font-size: 1rem; margin-top: 0; }
+    #config-panel label { display: block; margin-top: 0.75rem; font-size: 0.875rem; color: #555; }
+    #config-panel input, #config-panel select { width: 100%; padding: 0.4rem; margin-top: 0.25rem; border: 1px solid #ddd; border-radius: 6px; }
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.3); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 style="font-size:1rem;margin:0">小红书 Agent</h1>
+    <div>
+      <button id="config-btn">用户配置</button>
+      <button id="logout-btn" style="background:#666">退出</button>
+    </div>
+  </header>
+  <div id="messages"></div>
+  <div id="input-area">
+    <button id="clear-btn" style="background:#fff;color:#333;border:1px solid #ddd">清空</button>
+    <textarea id="message-input" placeholder="输入消息，Shift+Enter 换行"></textarea>
+    <button id="send-btn">发送</button>
+  </div>
+
+  <div class="overlay" id="overlay"></div>
+  <div id="config-panel">
+    <h2>用户配置</h2>
+    <label>接收邮箱</label>
+    <input type="email" id="cfg-email">
+    <label>定时时间 (HH:MM:SS)</label>
+    <input type="text" id="cfg-cron" placeholder="09:00:00">
+    <label>时区</label>
+    <input type="text" id="cfg-timezone" value="Asia/Shanghai">
+    <label>启用定时任务</label>
+    <select id="cfg-enabled"><option value="true">开启</option><option value="false">关闭</option></select>
+    <label>当前主题</label>
+    <input type="text" id="cfg-topic" readonly style="background:#f5f5f5">
+    <button id="save-config" style="margin-top:1rem;width:100%">保存</button>
+    <button id="close-config" style="margin-top:0.5rem;width:100%;background:#fff;color:#333;border:1px solid #ddd">关闭</button>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
