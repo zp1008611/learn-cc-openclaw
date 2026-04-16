@@ -1,10 +1,11 @@
 import logging
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 
 from routers import auth, chat, config, logs
 from services.scheduler import init_scheduler, start_scheduler, stop_scheduler
@@ -45,7 +46,14 @@ app.mount("/static", StaticFiles(directory=PROJECT_ROOT / "static"), name="stati
 
 @app.get("/")
 async def root():
-    index_path = PROJECT_ROOT / "static" / "index.html"
-    if index_path.exists():
-        return FileResponse(index_path)
-    return {"message": "Xiaohongshu Agent API"}
+    return RedirectResponse(url="/login")
+
+
+@app.get("/login")
+async def login_page():
+    return FileResponse(PROJECT_ROOT / "static" / "login.html")
+
+
+@app.get("/chat")
+async def chat_page():
+    return FileResponse(PROJECT_ROOT / "static" / "chat.html")
