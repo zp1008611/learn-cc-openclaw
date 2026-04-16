@@ -1,10 +1,7 @@
 import os
 import uuid
 from datetime import datetime, timedelta, timezone
-from typing import Annotated
-
 from fastapi import Depends, HTTPException, Request, Response, status
-from fastapi.security import HTTPBearer
 from passlib.context import CryptContext
 from sqlalchemy.orm import Session
 

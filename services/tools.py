@@ -77,6 +77,8 @@ def _handle_write_file(args: dict, project_root: Path) -> str:
 def _handle_render_image(args: dict, project_root: Path) -> str:
     try:
         user_id = args.get("user_id", "default")
+        if not re.match(r"^[a-zA-Z0-9_-]+$", user_id):
+            return "Error: invalid user_id"
         output_dir = project_root / "generated" / user_id
         images = render_image(
             content=args["content"],
@@ -92,7 +94,7 @@ def _handle_render_image(args: dict, project_root: Path) -> str:
 
 def _handle_send_email(args: dict, project_root: Path) -> str:
     try:
-        attachments = [Path(p) for p in args.get("attachments", [])]
+        attachments = [_safe_path(p, project_root) for p in args.get("attachments", [])]
         msg_id = send_email(
             to=args["to"],
             from_addr=args["from_addr"],

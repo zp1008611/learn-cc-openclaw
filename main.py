@@ -2,11 +2,12 @@ import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, RedirectResponse
 
 from routers import auth, chat, config, logs
+from services.auth import get_current_user_or_redirect
 from services.scheduler import init_scheduler, start_scheduler, stop_scheduler
 
 PROJECT_ROOT = Path(__file__).parent
@@ -54,5 +55,5 @@ async def login_page():
 
 
 @app.get("/chat")
-async def chat_page():
+async def chat_page(user=Depends(get_current_user_or_redirect)):
     return FileResponse(PROJECT_ROOT / "static" / "chat.html")

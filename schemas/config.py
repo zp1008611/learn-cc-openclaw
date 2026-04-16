@@ -19,3 +19,5 @@ class UserConfigUpdateRequest(BaseModel):
     )
     timezone: str | None = None
     enabled: bool | None = None
+    topic: str | None = None
+    preferences_json: dict | None = None

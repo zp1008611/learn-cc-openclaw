@@ -121,7 +121,7 @@
 
   clearBtn.addEventListener('click', async () => {
     await fetch('/chat/clear', { method: 'POST' });
-    messagesEl.innerHTML = '';
+    messagesEl.textContent = '';
   });
 
   logoutBtn.addEventListener('click', async () => {
